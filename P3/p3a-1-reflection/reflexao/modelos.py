@@ -128,6 +128,10 @@ class Avaliacao:
     recomendacao: str
     situacao_geral: str = ""
     extras: dict[str, Any] = field(default_factory=dict)
+    pontuacao: int | None = None
+    aprovavel: bool | None = None
+    decisao: str = ""
+    motivo: str = ""
 
     def atende(self, criterio: str) -> bool:
         """Se a versão atende ao critério."""
@@ -141,6 +145,13 @@ class Avaliacao:
     def para_dict(self) -> dict[str, Any]:
         """Dicionário serializável."""
         return asdict(self)
+
+    @classmethod
+    def de_dict(cls, dados: dict[str, Any]) -> Avaliacao:
+        """Reconstrói a avaliação registrada."""
+        valores: dict[str, Any] = dict(dados)
+        valores["resultados"] = [ResultadoCriterio(**item) for item in valores.get("resultados", [])]
+        return cls(**valores)
 
 
 @dataclass
