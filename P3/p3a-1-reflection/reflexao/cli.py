@@ -14,9 +14,9 @@ import sys
 from pathlib import Path
 from typing import ClassVar
 
-from reflexao.agente import AgenteReflexaoBasico, GeracaoSimples, Gerador
+from reflexao.agente import AgenteReflexao, AgenteReflexaoBasico, ControleParada, GeracaoSimples, Gerador
 from reflexao.ambiente import Ambiente
-from reflexao.avaliador import AvaliadorBasico
+from reflexao.avaliador import Avaliador, AvaliadorBasico
 from reflexao.configuracao import ConfiguracaoModelo
 from reflexao.erros import ErroEntrada, ErroReflexao
 from reflexao.experimento import ErroExperimento, Executor, Experimento, Metadados, RegistroJSONL
@@ -31,7 +31,7 @@ class AplicacaoCLI:
     """Interpreta os argumentos e executa os comandos."""
 
     RAIZ: ClassVar[Path] = Path(__file__).resolve().parent.parent
-    NIVEL: ClassVar[str] = "basico"
+    NIVEL: ClassVar[str] = "intermediario"
     EXECUCOES: ClassVar[str] = "execucoes.jsonl"
     METADADOS: ClassVar[str] = "metadados.json"
     RELATORIO: ClassVar[str] = "relatorio.md"
@@ -53,12 +53,17 @@ class AplicacaoCLI:
         perguntar: argparse.ArgumentParser = sub.add_parser("perguntar", help="roda o agente para um relato")
         perguntar.add_argument("relato", help="texto do relato (fictício)")
         perguntar.add_argument("--condicao", choices=("simples", "reflexao"), default="reflexao")
+        perguntar.add_argument("--agente", choices=("iterativo", "basico"), default="iterativo", help="basico: ciclo único do nível Básico")
+        perguntar.add_argument("--max-avaliacoes", type=int, default=ControleParada.MAX_AVALIACOES)
 
         executar: argparse.ArgumentParser = sub.add_parser("executar", help="roda os casos nas condições")
         executar.add_argument("--condicoes", nargs="+", choices=("simples", "reflexao"), default=["simples", "reflexao"])
         executar.add_argument("--casos", nargs="*", help="identificadores dos casos (padrão: todos)")
         executar.add_argument("--repeticoes", type=int, default=1)
         executar.add_argument("--saida", type=Path, required=True, help="pasta dos resultados")
+        executar.add_argument("--agente", choices=("iterativo", "basico"), default="iterativo", help="basico: ciclo único do nível Básico")
+        executar.add_argument("--max-avaliacoes", type=int, default=ControleParada.MAX_AVALIACOES,
+                              help=f"limite de segurança (padrão: {ControleParada.MAX_AVALIACOES})")
 
         relatorio: argparse.ArgumentParser = sub.add_parser("relatorio", help="refaz o relatório de uma pasta de resultados")
         relatorio.add_argument("pasta", type=Path)
@@ -92,18 +97,19 @@ class AplicacaoCLI:
         manipulador.setFormatter(logging.Formatter("%(asctime)s [%(levelname)s] %(name)s: %(message)s", "%H:%M:%S"))
         logging.basicConfig(level=logging.WARNING, handlers=[manipulador])
 
-    def _montar(self, env: Path) -> tuple[ConfiguracaoModelo, Prompts, dict[str, Executor]]:
-        """Configuração, prompts e as duas condições, com o mesmo modelo e os mesmos parâmetros."""
+    def _montar(self, env: Path, agente: str, max_avaliacoes: int) -> tuple[ConfiguracaoModelo, Prompts, dict[str, Executor], AvaliadorBasico]:
+        """Configuração, prompts e as duas condições, com o mesmo modelo, os mesmos parâmetros e o mesmo avaliador."""
         configuracao: ConfiguracaoModelo = ConfiguracaoModelo.ler(self.RAIZ / "configs" / "modelo.json")
         prompts: Prompts = Prompts(self.RAIZ / "prompts")
         cliente: ClienteGemini = ClienteGemini(Ambiente.carregar(env), configuracao)
         gerador: Gerador = Gerador(cliente, prompts)
-        avaliador: AvaliadorBasico = AvaliadorBasico(cliente, prompts)
-        executores: dict[str, Executor] = {
-            "simples": GeracaoSimples(gerador, avaliador, configuracao),
-            "reflexao": AgenteReflexaoBasico(gerador, avaliador, configuracao),
-        }
-        return configuracao, prompts, executores
+        avaliador: AvaliadorBasico = AvaliadorBasico(cliente, prompts) if agente == "basico" else Avaliador(cliente, prompts)
+        reflexao: Executor = (
+            AgenteReflexaoBasico(gerador, avaliador, configuracao) if agente == "basico"
+            else AgenteReflexao(gerador, avaliador, configuracao, ControleParada(max_avaliacoes))
+        )
+        executores: dict[str, Executor] = {"simples": GeracaoSimples(gerador, avaliador, configuracao), "reflexao": reflexao}
+        return configuracao, prompts, executores, avaliador
 
     def _perguntar(self, args: argparse.Namespace) -> int:
         """Roda um relato e mostra cada iteração."""
@@ -112,7 +118,7 @@ class AplicacaoCLI:
             raise ErroEntrada("O relato está vazio.")
         if len(relato) > self.LIMITE_RELATO:
             raise ErroEntrada(f"O relato tem {len(relato)} caracteres; o limite é {self.LIMITE_RELATO}.")
-        executores: dict[str, Executor] = self._montar(args.env)[2]
+        executores: dict[str, Executor] = self._montar(args.env, args.agente, args.max_avaliacoes)[2]
         caso: Caso = Caso("manual", "manual", "manual", relato, "—", (), (), (), "")
         execucao: Execucao = executores[args.condicao].executar(caso)
         cabecalho: list[str] = [f"- **Condição:** {args.condicao}", f"- **Data:** {execucao.data}"]
@@ -131,13 +137,19 @@ class AplicacaoCLI:
         configuracao: ConfiguracaoModelo
         prompts: Prompts
         todos: dict[str, Executor]
-        configuracao, prompts, todos = self._montar(args.env)
+        avaliador: AvaliadorBasico
+        configuracao, prompts, todos, avaliador = self._montar(args.env, args.agente, args.max_avaliacoes)
         executores: dict[str, Executor] = {nome: todos[nome] for nome in args.condicoes}
+        agente: dict[str, object] = (
+            {"tipo": "basico", "revisoes": 1, "parada": "fixa: uma revisão (nível Básico)"} if args.agente == "basico" else
+            {"tipo": "iterativo", "max_avaliacoes": args.max_avaliacoes, "pontuacao_minima": 9,
+             "parada": "fora do escopo → encaminhar; relato insuficiente → solicitar informações; aprovável → aprovar; "
+                       "limite → interromper; sem progresso → interromper; senão → revisar"}
+        )
         metadados: Metadados = Metadados(
-            inicio=agora(), nivel=self.NIVEL, condicoes=list(args.condicoes), casos=[c.identificador for c in casos],
-            repeticoes=args.repeticoes, parametros=configuracao.para_dict(),
-            hash_prompts={papel: prompts.hash(papel) for papel in ("gerador", "refinador", AvaliadorBasico.PAPEL)},
-            agente={"revisoes": 1, "parada": "fixa: uma revisão (nível Básico)"},
+            inicio=agora(), nivel="basico" if args.agente == "basico" else self.NIVEL, condicoes=list(args.condicoes),
+            casos=[c.identificador for c in casos], repeticoes=args.repeticoes, parametros=configuracao.para_dict(),
+            hash_prompts={papel: prompts.hash(papel) for papel in ("gerador", "refinador", avaliador.PAPEL)}, agente=dict(agente),
         )
         experimento: Experimento = Experimento(executores, casos, args.repeticoes, RegistroJSONL(pasta / self.EXECUCOES))
         print(f"{experimento.total()} execuções; resultados em {pasta}", file=sys.stderr)
