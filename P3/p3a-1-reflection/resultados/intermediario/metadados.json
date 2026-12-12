@@ -1,0 +1,39 @@
+{
+  "inicio": "2026-12-12T06:32:53-03:00",
+  "nivel": "intermediario",
+  "condicoes": [
+    "simples",
+    "reflexao"
+  ],
+  "casos": [
+    "R01",
+    "R02",
+    "R03",
+    "R04",
+    "R05",
+    "R06",
+    "R07",
+    "R08",
+    "R09"
+  ],
+  "repeticoes": 1,
+  "parametros": {
+    "modelo": "gemini-3.5-flash-lite",
+    "temperatura": 1.0,
+    "top_p": 0.95,
+    "max_tokens": 1024,
+    "pensamento": "minimal"
+  },
+  "hash_prompts": {
+    "gerador": "12d1e542f3cf",
+    "refinador": "8907b4b17caa",
+    "avaliador": "8ce19a7764b2"
+  },
+  "agente": {
+    "tipo": "iterativo",
+    "max_avaliacoes": 3,
+    "pontuacao_minima": 9,
+    "parada": "fora do escopo → encaminhar; relato insuficiente → solicitar informações; aprovável → aprovar; limite → interromper; sem progresso → interromper; senão → revisar"
+  },
+  "fim": "2026-12-12T06:35:55-03:00"
+}
