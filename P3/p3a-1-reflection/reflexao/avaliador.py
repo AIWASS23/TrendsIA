@@ -183,7 +183,12 @@ class Avaliador(AvaliadorBasico):
         problemas += julgamento.problemas
         avaliacao: Avaliacao = Avaliacao(
             resultados=resultados, problemas=problemas, recomendacao=julgamento.recomendacao,
-            extras={"suficiencia_do_relato": julgamento.suficiencia_do_relato, "escopo": julgamento.escopo, "palavras": palavras},
+            extras={
+                "suficiencia_do_relato": julgamento.suficiencia_do_relato, "escopo": julgamento.escopo, "palavras": palavras,
+                # Veredito do LLM nos impeditivos antes da regra, para medir se o avaliador sozinho seria tolerante.
+                "impeditivos_pelo_llm": {chave: getattr(julgamento, chave).atende for chave in por_regra},
+                "regra_sobrepos": sorted(chave for chave, achados in por_regra.items() if achados),
+            },
         )
         self.pontuar(avaliacao)
         return avaliacao, respostas
