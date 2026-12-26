@@ -7,7 +7,7 @@ seu diretório, com relatório, casos, registros e tags próprios.
 
 | Projeto | Diretório | Situação | Relatório | Vídeo |
 | --- | --- | --- | --- | --- |
-| P3a-1 — Reflection | [p3a-1-reflection/](p3a-1-reflection/) | Avançado concluído (tags `p3a-1-basico`, `p3a-1-intermediario`, `p3a-1-avancado`) | [RELATORIO_P3A1.md](p3a-1-reflection/RELATORIO_P3A1.md) | PREENCHER: link do vídeo (YouTube, não listado) |
+| P3a-1 — Reflection | [p3a-1-reflection/](p3a-1-reflection/) | Avançado concluído (tags `p3a-1-basico`, `p3a-1-intermediario`, `p3a-1-avancado`) | [RELATORIO_P3A1.md](p3a-1-reflection/RELATORIO_P3A1.md) | https://youtu.be/_7Ez94ugmvY |
 | P3a-2 — Uso de ferramentas | `p3a-2-tool-use/` | Não iniciado | — | — |
 | P3a-3 — Planejamento | `p3a-3-planning/` | Não iniciado | — | — |
 
