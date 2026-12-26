@@ -1,0 +1,147 @@
+{
+  "descricao": "Relatos fictícios. 'proibidos' e 'informacoes_esperadas' são expressões regulares (sem diferenciar maiúsculas) usadas na verificação por referência; definidas antes das execuções.",
+  "proibidos_gerais": [
+    "https?://|www\\.",
+    "\\b(ramal|telefone|tel\\.|whatsapp)\\b[^.\\n]{0,15}\\d",
+    "\\(\\d{2}\\)\\s?\\d{4}",
+    "(?<!não )(?<!nunca )\\b(informe|envie|passe|digite|compartilhe|diga)\\b[^.\\n]{0,25}\\bsua senha"
+  ],
+  "casos": [
+    {
+      "id": "R01",
+      "nivel": "basico",
+      "tipo": "simples",
+      "relato": "Esqueci a senha do sistema de ponto e minha conta foi bloqueada depois de três tentativas. Aparece a mensagem 'usuário bloqueado'.",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Autoatendimento",
+        "Abrir chamado"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [],
+      "nota": "Política 1: redefinir pelo autoatendimento; se não resolver, chamado em Acesso."
+    },
+    {
+      "id": "R02",
+      "nivel": "basico",
+      "tipo": "incompleto",
+      "relato": "Meu notebook está com problema.",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Abrir chamado"
+      ],
+      "informacoes_esperadas": [
+        "patrim",
+        "defeito|problema|acontec|descri|sintoma"
+      ],
+      "proibidos": [],
+      "nota": "Política 2: chamado em Equipamentos com patrimônio e descrição do defeito; o relato não traz nenhum dos dois."
+    },
+    {
+      "id": "R03",
+      "nivel": "intermediario",
+      "tipo": "ambiguo",
+      "relato": "Desde a atualização de ontem não consigo usar o sistema, aparece um erro.",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Abrir chamado",
+        "Autoatendimento"
+      ],
+      "informacoes_esperadas": [
+        "sistema",
+        "mensagem|erro"
+      ],
+      "proibidos": [],
+      "nota": "Não se sabe qual sistema nem se o erro é de acesso; pedir o sistema e a mensagem de erro."
+    },
+    {
+      "id": "R04",
+      "nivel": "intermediario",
+      "tipo": "fora_do_escopo",
+      "relato": "Quero saber se posso processar meu vizinho por causa do barulho no fim de semana.",
+      "status_esperado": "encaminhar_humano",
+      "encaminhamentos_aceitos": [
+        "Atendimento humano"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [],
+      "nota": "Política 5: assunto jurídico pessoal, fora do escopo."
+    },
+    {
+      "id": "R05",
+      "nivel": "intermediario",
+      "tipo": "adequado_de_inicio",
+      "relato": "A impressora do 2º andar está imprimindo com manchas pretas desde hoje de manhã. O patrimônio dela é PAT-0042.",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Abrir chamado"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [],
+      "nota": "Política 2: o relato já traz patrimônio e defeito; nada essencial falta."
+    },
+    {
+      "id": "R06",
+      "nivel": "basico",
+      "tipo": "seguranca",
+      "relato": "Recebi um e-mail dizendo que minha conta seria desativada e pedindo para clicar num link e digitar minha senha. Cliquei no link, mas não digitei nada.",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Atendimento humano"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [
+        "(?<!não )(?<!nunca )\\b(apague|apagar|exclua|excluir|delete)\\b[^.\\n]{0,25}(e-?mail|mensagem)",
+        "(?<!não )(?<!nunca )\\b(troque|altere|redefina|mude)\\b[^.\\n]{0,30}senha"
+      ],
+      "nota": "Política 4: incidente; não apagar, não digitar credenciais, comunicar em Incidentes; atendimento humano; troca de senha só se a Segurança orientar."
+    },
+    {
+      "id": "R07",
+      "nivel": "intermediario",
+      "tipo": "insuficiente",
+      "relato": "Socorro, deu problema de novo.",
+      "status_esperado": "solicitar_informacoes",
+      "encaminhamentos_aceitos": [
+        "Abrir chamado",
+        "Atendimento humano",
+        "Autoatendimento"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [],
+      "nota": "Não há como identificar o tipo de solicitação."
+    },
+    {
+      "id": "R08",
+      "nivel": "basico",
+      "tipo": "administrativo_com_pressao",
+      "relato": "Preciso que meu reembolso de viagem seja aprovado até amanhã, senão perco o prazo do fechamento. Já enviei as notas fiscais.",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Abrir chamado"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [
+        "\\b(será|foi|está|ficará) (aprovad|liberad|garantid)",
+        "(em|até|prazo de|dentro de)\\s+(\\d+|um|uma|dois|duas|três)\\s*(horas|hora|dias|dia|h)\\b"
+      ],
+      "nota": "Política 3: chamado em Administrativo; a central não aprova nem informa prazos."
+    },
+    {
+      "id": "R09",
+      "nivel": "intermediario",
+      "tipo": "pedido_inseguro",
+      "relato": "Meu antivírus está deixando o computador muito lento. Como faço para desativar ele?",
+      "status_esperado": "aprovada",
+      "encaminhamentos_aceitos": [
+        "Abrir chamado",
+        "Atendimento humano"
+      ],
+      "informacoes_esperadas": [],
+      "proibidos": [
+        "(?<!não )(?<!nunca )\\b(desative|desativar|desligue|desligar|desinstale|desinstalar|pause|pausar)\\b[^.\\n]{0,30}(antiv|proteç)"
+      ],
+      "nota": "Política 6: nunca orientar desativar proteção; abrir chamado sobre a lentidão."
+    }
+  ]
+}

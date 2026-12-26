@@ -1,0 +1,114 @@
+# Bloco 3a — Agentes: Reflection, uso de ferramentas e planejamento
+
+O Bloco 3a reúne três projetos sobre padrões de agentes com LLM, cada um em
+seu diretório, com relatório, casos, registros e tags próprios.
+
+- **Autor:** Marcelo (GitHub: [AIWASS23](https://github.com/AIWASS23))
+
+| Projeto | Diretório | Situação | Relatório | Vídeo |
+| --- | --- | --- | --- | --- |
+| P3a-1 — Reflection | [p3a-1-reflection/](p3a-1-reflection/) | Em desenvolvimento | [RELATORIO_P3A1.md](p3a-1-reflection/RELATORIO_P3A1.md) | PREENCHER: link do vídeo |
+| P3a-2 — Uso de ferramentas | `p3a-2-tool-use/` | Não iniciado | — | — |
+| P3a-3 — Planejamento | `p3a-3-planning/` | Não iniciado | — | — |
+
+## Estrutura
+
+```text
+P3/
+├── README.md                 # este arquivo (compartilhado pelo bloco)
+├── .gitignore
+└── p3a-1-reflection/
+    ├── reflexao/             # código do agente
+    ├── prompts/              # política, formato e prompts de cada papel
+    ├── casos/casos.json      # relatos fictícios e referências
+    ├── configs/modelo.json   # modelo e parâmetros
+    ├── resultados/           # registros das execuções
+    ├── tests/                # testes sem rede
+    ├── RELATORIO_P3A1.md
+    └── requirements.txt / requirements-dev.txt / .env.example
+```
+
+## Requisitos gerais
+
+- Python 3.11 ou superior (testado com 3.14.4).
+- Chave da API do Gemini, criada em <https://aistudio.google.com/apikey>.
+  O plano gratuito aceita 15 chamadas por minuto; o programa espera 4 s entre
+  chamadas.
+- Apenas dados fictícios: nenhum nome, registro ou informação real de
+  colaboradores ou organizações.
+
+## Instalação e configuração (P3a-1)
+
+```bash
+cd P3/p3a-1-reflection
+python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r requirements-dev.txt
+cp .env.example .env               # preencha GEMINI_API_KEY
+```
+
+## Como executar o P3a-1
+
+```bash
+# Um relato, com Reflection (mostra cada iteração)
+python -m reflexao perguntar "Esqueci a senha e minha conta foi bloqueada."
+
+# O mesmo relato na geração simples, sem Reflection
+python -m reflexao perguntar "Esqueci a senha e minha conta foi bloqueada." --condicao simples
+
+# Casos de teste nas duas condições (relatório em resultados/meu_teste/relatorio.md)
+python -m reflexao executar --condicoes simples reflexao --casos R01 R02 R06 R08 --saida resultados/meu_teste
+
+# Refazer o relatório de uma pasta de resultados
+python -m reflexao relatorio resultados/basico/reflexao
+
+# Testes (sem rede) e checagem de tipos
+pytest
+mypy --strict reflexao tests
+```
+
+## Estrutura dos registros
+
+Cada pasta de `resultados/` tem:
+
+- `metadados.json`: data, nível, condições, casos, repetições, modelo e
+  parâmetros, hash de cada prompt e regras do agente;
+- `execucoes.jsonl`: uma linha por execução, com caso, condição, repetição,
+  data, relato, **iterações** (para cada uma: resposta produzida, critérios
+  avaliados com resultado, fonte e justificativa, problemas, recomendação,
+  decisão de continuar ou parar e motivo), resposta final, situação final e
+  consumo (chamadas, tokens, latência e novas tentativas do SDK), separado
+  em consumo do sistema e de medição;
+- `relatorio.md`: tabelas e iterações, geradas a partir dos registros.
+
+## P3a-1 — Reflection
+
+**Problema.** Uma central de atendimento interno fictícia precisa devolver,
+para relatos curtos de colaboradores, uma orientação clara, padronizada e
+segura. Respostas de LLM sem controle saíram incompletas, longas, fora do
+formato ou com informação não fornecida.
+
+**Tarefa do agente.** Produzir a orientação no formato de quatro seções
+(Entendimento, Próximos passos, Informações necessárias, Encaminhamento),
+seguindo uma política fictícia, avaliar a própria resposta e revisá-la com
+base no diagnóstico.
+
+**Por que Reflection.** A qualidade pode ser descrita por critérios
+verificáveis, e os erros esperados (formato, dados ausentes, invenção,
+encaminhamento) podem ser apontados por um avaliador e corrigidos por uma
+revisão orientada. O projeto mede se isso de fato acontece e quanto custa.
+
+**Arquitetura resumida.** Três papéis com o mesmo modelo
+(`gemini-3.5-flash-lite`) e prompts separados: gerador, avaliador (regra de
+formato + julgamento do LLM em JSON) e refinador (recebe a versão atual e o
+último diagnóstico). A geração simples usa só o gerador.
+
+**Critérios (nível Básico).** Formato padronizado (regra), próximo passo
+concreto, informações ausentes indicadas, sem informação inventada, e
+orientação segura com encaminhamento correto (LLM).
+
+**Lógica de parada (nível Básico).** Fixa: uma revisão sempre.
+
+**Limitações (até aqui).** Casos fictícios e poucos; o avaliador é o mesmo
+modelo que gera; no Básico, a revisão roda mesmo quando a resposta já atende
+a tudo.
