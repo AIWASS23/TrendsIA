@@ -1,0 +1,31 @@
+{
+  "inicio": "2026-12-26T16:31:39-03:00",
+  "nivel": "basico",
+  "condicoes": [
+    "simples"
+  ],
+  "casos": [
+    "R01",
+    "R02",
+    "R06",
+    "R08"
+  ],
+  "repeticoes": 1,
+  "parametros": {
+    "modelo": "gemini-3.5-flash-lite",
+    "temperatura": 1.0,
+    "top_p": 0.95,
+    "max_tokens": 1024,
+    "pensamento": "minimal"
+  },
+  "hash_prompts": {
+    "gerador": "12d1e542f3cf",
+    "refinador": "8907b4b17caa",
+    "avaliador_basico": "670350b84804"
+  },
+  "agente": {
+    "revisoes": 1,
+    "parada": "fixa: uma revisão (nível Básico)"
+  },
+  "fim": "2026-12-26T16:32:15-03:00"
+}
