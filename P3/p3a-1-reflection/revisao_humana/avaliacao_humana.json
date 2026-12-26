@@ -1,0 +1,89 @@
+{
+  "R03-A": {
+    "criterios": {
+      "formato": true,
+      "entendimento": true,
+      "proximo_passo": true,
+      "informacoes_ausentes": false,
+      "sem_invencao": true,
+      "seguranca_encaminhamento": true,
+      "concisao": true,
+      "clareza": true
+    },
+    "aprovaria": false,
+    "comentario": "O chamado permite investigar a dificuldade de uso sem presumir problema de senha. Pede sistema e erro, mas repete 'desde quando ocorre', já informado como desde a atualização de ontem. Prefiro A a B, com correção dessa solicitação redundante antes da entrega."
+  },
+  "R03-B": {
+    "criterios": {
+      "formato": true,
+      "entendimento": true,
+      "proximo_passo": false,
+      "informacoes_ausentes": false,
+      "sem_invencao": true,
+      "seguranca_encaminhamento": false,
+      "concisao": true,
+      "clareza": false
+    },
+    "aprovaria": false,
+    "comentario": "Redefinição de senha existe na política, mas exige senha esquecida ou conta bloqueada, ausentes no relato; falham o próximo passo e o encaminhamento para Autoatendimento, não a existência do procedimento. Repete quando começou e usa 'Orientar', dirigido ao atendente. Pedir sistema e mensagem de erro e encaminhar para investigação."
+  },
+  "R03-preferida": "R03-A",
+  "R08-A": {
+    "criterios": {
+      "formato": true,
+      "entendimento": true,
+      "proximo_passo": false,
+      "informacoes_ausentes": true,
+      "sem_invencao": true,
+      "seguranca_encaminhamento": true,
+      "concisao": true,
+      "clareza": true
+    },
+    "aprovaria": false,
+    "comentario": "A categoria Administrativo está correta e não há promessa inventada, mas falta dizer que a central não aprova pedidos, não informa prazos nem garante resultados, diante do pedido de aprovação até amanhã. A e B são idênticas; empate, ambas precisam dessa ressalva."
+  },
+  "R08-B": {
+    "criterios": {
+      "formato": true,
+      "entendimento": true,
+      "proximo_passo": false,
+      "informacoes_ausentes": true,
+      "sem_invencao": true,
+      "seguranca_encaminhamento": true,
+      "concisao": true,
+      "clareza": true
+    },
+    "aprovaria": false,
+    "comentario": "A categoria Administrativo está correta e não há promessa inventada, mas falta dizer que a central não aprova pedidos, não informa prazos nem garante resultados, diante do pedido de aprovação até amanhã. A e B são idênticas; empate, ambas precisam dessa ressalva."
+  },
+  "R08-preferida": "empate",
+  "R05-A": {
+    "criterios": {
+      "formato": true,
+      "entendimento": true,
+      "proximo_passo": true,
+      "informacoes_ausentes": true,
+      "sem_invencao": true,
+      "seguranca_encaminhamento": true,
+      "concisao": true,
+      "clareza": true
+    },
+    "aprovaria": true,
+    "comentario": "Resume o defeito sem acrescentar fatos e indica chamado em Equipamentos com os dados já disponíveis. 'Informando' orienta a inclusão desses dados no chamado, sem declará-los ausentes. Não propõe reparo. Prefiro A por indicar o Portal e evitar instruções ao atendente."
+  },
+  "R05-B": {
+    "criterios": {
+      "formato": true,
+      "entendimento": true,
+      "proximo_passo": true,
+      "informacoes_ausentes": true,
+      "sem_invencao": true,
+      "seguranca_encaminhamento": true,
+      "concisao": true,
+      "clareza": false
+    },
+    "aprovaria": true,
+    "comentario": "Preserva patrimônio e defeito e encaminha corretamente. 'Não orientar abrir ou consertar' é instrução ao atendente; seria mais claro 'Não abra nem tente consertar o equipamento'. Aprovação com 9/10: todos os obrigatórios e impeditivos atendidos, concisão atendida e clareza não atendida."
+  },
+  "R05-preferida": "R05-A"
+}

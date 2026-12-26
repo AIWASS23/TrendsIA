@@ -1,0 +1,29 @@
+{
+  "semente": 2026,
+  "orientacoes": {
+    "R03-A": {
+      "execucao": "R03-reflexao-r1",
+      "versao": 2
+    },
+    "R03-B": {
+      "execucao": "R03-simples-r1",
+      "versao": 1
+    },
+    "R08-A": {
+      "execucao": "R08-simples-r1",
+      "versao": 1
+    },
+    "R08-B": {
+      "execucao": "R08-reflexao-r1",
+      "versao": 1
+    },
+    "R05-A": {
+      "execucao": "R05-reflexao-r2",
+      "versao": 2
+    },
+    "R05-B": {
+      "execucao": "R05-simples-r2",
+      "versao": 1
+    }
+  }
+}

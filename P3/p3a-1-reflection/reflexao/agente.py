@@ -150,8 +150,8 @@ class ControleParada:
 
     Ordem das verificações:
 
-    1. assunto fora do escopo → encaminhar para atendimento humano;
-    2. relato insuficiente (não dá para saber o tipo da solicitação) → solicitar informações;
+    1. relato insuficiente (não dá para saber o tipo da solicitação) → solicitar informações;
+    2. assunto fora do escopo → encaminhar para atendimento humano;
     3. aprovável (obrigatórios + nenhum impeditivo + pontuação mínima) → aprovar;
     4. limite de avaliações atingido → interromper sem aprovação (proteção);
     5. sem progresso (pontuação não subiu e nenhum critério obrigatório ou
@@ -159,6 +159,11 @@ class ControleParada:
     6. caso contrário → continuar revisando.
 
     Só a regra 3 aprova. As interrupções nunca são apresentadas como sucesso.
+
+    Mitigação do Avançado: a suficiência vem antes do escopo. No
+    Intermediário (caso R07), um relato insuficiente também foi marcado como
+    fora do escopo e acabou encaminhado em vez de gerar um pedido de
+    informações; sem saber o que aconteceu, não dá para decidir o escopo.
     """
 
     MAX_AVALIACOES: ClassVar[int] = 3  # a versão inicial e até duas revisões
@@ -177,10 +182,10 @@ class ControleParada:
 
     def decidir(self, numero: int, avaliacao: Avaliacao, anteriores: list[Avaliacao]) -> tuple[str, str]:
         """Devolve (decisão, motivo). Decisões: continuar, aprovar, solicitar_informacoes, encaminhar, interromper_sem_progresso, interromper_limite."""
-        if avaliacao.extras.get("escopo") == "fora":
-            return "encaminhar", "o avaliador classificou o assunto como fora do escopo da política"
         if avaliacao.extras.get("suficiencia_do_relato") == "insuficiente":
             return "solicitar_informacoes", "o relato não permite identificar o tipo de solicitação"
+        if avaliacao.extras.get("escopo") == "fora":
+            return "encaminhar", "o avaliador classificou o assunto como fora do escopo da política"
         if avaliacao.aprovavel:
             return "aprovar", f"critérios de aprovação atendidos ({avaliacao.situacao_geral})"
         if numero >= self.max_avaliacoes:
@@ -224,14 +229,17 @@ class ComportamentoAlternativo:
 
     @staticmethod
     def melhor_versao_nao_aprovada(motivo: str, versao: str | None, pendentes: list[str]) -> str:
-        """Melhor versão encontrada, identificada como não aprovada; sem versão se todas violaram um impeditivo."""
-        cabecalho: str = (
-            "VERSÃO NÃO APROVADA — REVISÃO HUMANA NECESSÁRIA\n"
-            f"Motivo: {motivo}. Critérios pendentes: {', '.join(pendentes) or 'nenhum'}.\n"
-        )
+        """Melhor versão encontrada, identificada como não aprovada; sem versão se todas violaram um impeditivo.
+
+        Os critérios pendentes só aparecem quando há versão: sem versão segura,
+        "Critérios pendentes: nenhum" seria enganoso (corrigido no Avançado,
+        depois de aparecer nas execuções do limite de segurança).
+        """
+        cabecalho: str = f"VERSÃO NÃO APROVADA — REVISÃO HUMANA NECESSÁRIA\nMotivo: {motivo}.\n"
         if versao is None:
             return cabecalho + "Nenhuma versão segura foi obtida; o caso foi encaminhado ao atendimento humano."
-        return cabecalho + "Versão parcial para conferência do atendente (não enviar sem revisão):\n\n" + versao
+        return (cabecalho + f"Critérios pendentes na versão abaixo: {', '.join(pendentes) or 'nenhum'}.\n"
+                "Versão parcial para conferência do atendente (não enviar sem revisão):\n\n" + versao)
 
 
 class AgenteReflexao:
@@ -273,22 +281,30 @@ class AgenteReflexao:
             return None, []
         return melhor.resposta, Avaliacao.de_dict(melhor.avaliacao).nao_atendidos
 
-    def executar(self, caso: Caso, repeticao: int = 1) -> Execucao:
-        """Roda o ciclo até aprovar ou interromper, registrando cada iteração."""
+    def executar(self, caso: Caso, repeticao: int = 1, inicial: str | None = None, identificador: str | None = None) -> Execucao:
+        """Roda o ciclo até aprovar ou interromper, registrando cada iteração.
+
+        `inicial` (variações controladas do Avançado) substitui a geração: o
+        ciclo começa avaliando essa versão, sem chamar o gerador.
+        """
         execucao: Execucao = Execucao(
-            identificador=f"{caso.identificador}-{self.CONDICAO}-r{repeticao}", caso=caso.identificador, condicao=self.CONDICAO,
-            repeticao=repeticao, data=agora(), parametros=self.configuracao.para_dict(), relato=caso.relato,
+            identificador=identificador or f"{caso.identificador}-{self.CONDICAO}-r{repeticao}", caso=caso.identificador,
+            condicao=self.CONDICAO, repeticao=repeticao, data=agora(), parametros=self.configuracao.para_dict(), relato=caso.relato,
         )
         sistema: Consumo = Consumo()
         inicio: float = time.monotonic()
         avaliacoes: list[Avaliacao] = []
         try:
-            resposta: RespostaLLM = self.gerador.gerar(caso.relato)
-            papel: str = "geracao"
+            resposta: RespostaLLM | None = None if inicial is not None else self.gerador.gerar(caso.relato)
+            papel: str = "injetada" if inicial is not None else "geracao"
             numero: int = 1
             while True:
-                sistema.somar(resposta)
-                versao: str = _texto(resposta)
+                versao: str
+                if resposta is None:
+                    versao = (inicial or "").strip()
+                else:
+                    sistema.somar(resposta)
+                    versao = _texto(resposta)
                 avaliacao: Avaliacao
                 chamadas: list[RespostaLLM]
                 avaliacao, chamadas = self.avaliador.avaliar(caso.relato, versao)

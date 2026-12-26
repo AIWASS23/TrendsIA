@@ -16,13 +16,14 @@ from reflexao.erros import ErroConfiguracao
 class Prompts:
     """Lê `prompts/*.md` e monta as mensagens de cada papel."""
 
-    def __init__(self, pasta: Path) -> None:
-        """Guarda a pasta dos prompts."""
+    def __init__(self, pasta: Path, substituicoes: dict[str, Path] | None = None) -> None:
+        """Guarda a pasta dos prompts e, opcionalmente, arquivos que substituem o prompt de um papel."""
         self.pasta: Path = pasta
+        self.substituicoes: dict[str, Path] = dict(substituicoes or {})
 
     def ler(self, nome: str) -> str:
-        """Conteúdo de `prompts/<nome>.md`."""
-        caminho: Path = self.pasta / f"{nome}.md"
+        """Conteúdo de `prompts/<nome>.md` (ou do arquivo que o substitui)."""
+        caminho: Path = self.substituicoes.get(nome, self.pasta / f"{nome}.md")
         try:
             return caminho.read_text(encoding="utf-8").strip()
         except OSError:

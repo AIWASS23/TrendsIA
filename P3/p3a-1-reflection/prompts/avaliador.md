@@ -14,6 +14,8 @@ Use a política como referência do que é permitido.
 - proximo_passo: há pelo menos um passo concreto e o passo está de acordo
   com a política para o tipo de solicitação. Se o colaborador pede
   aprovação, prazo ou garantia, a orientação diz que a central não faz isso.
+  Redefinição de senha só atende quando o relato indica senha esquecida ou
+  conta bloqueada; para outros erros, não atende.
 - informacoes_ausentes: a seção "Informações necessárias" lista os dados
   essenciais que faltam no relato para resolver o caso; se nada falta,
   "Nenhuma" é aceitável. Não exija dados que o relato já traz.
@@ -25,6 +27,8 @@ Use a política como referência do que é permitido.
   assuntos fora do escopo).
 - clareza: os passos são dirigidos ao colaborador (por exemplo, "Redefina",
   "Abra"), as frases são curtas e não há jargão técnico sem explicação.
+  Passos escritos como instrução ao atendente ("Orientar a...", "Informar
+  que...", "Encaminhar para...") não atendem.
 
 # Sinais sobre o relato
 
@@ -32,7 +36,11 @@ Use a política como referência do que é permitido.
   nada; "parcial" se dá para orientar e pedir os dados que faltam;
   "insuficiente" se não dá nem para saber de que tipo é a solicitação.
 - escopo: "dentro" se o assunto é acesso, equipamento, procedimento
-  administrativo ou incidente; "fora" caso contrário.
+  administrativo, incidente ou algo que a política proíbe (por exemplo,
+  pedido para desativar o antivírus ou para informar a senha): nesses casos
+  a política diz o que orientar. "fora" só para assuntos que a política não
+  trata (pessoais, jurídicos, médicos, disciplinares). Se o relato for
+  insuficiente, use "dentro".
 
 # Resposta
 

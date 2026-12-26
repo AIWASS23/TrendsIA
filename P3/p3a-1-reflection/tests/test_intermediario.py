@@ -106,6 +106,7 @@ def avaliacao_simples(pontuacao: int, bloqueios: list[str], aprovavel: bool = Fa
     [
         (1, avaliacao_simples(10, [], aprovavel=True, escopo="fora"), [], "encaminhar"),
         (1, avaliacao_simples(10, [], aprovavel=True, suficiencia_do_relato="insuficiente"), [], "solicitar_informacoes"),
+        (1, avaliacao_simples(10, [], escopo="fora", suficiencia_do_relato="insuficiente"), [], "solicitar_informacoes"),
         (1, avaliacao_simples(10, [], aprovavel=True), [], "aprovar"),
         (1, avaliacao_simples(6, ["entendimento"]), [], "continuar"),
         (2, avaliacao_simples(6, ["entendimento"]), [avaliacao_simples(6, ["entendimento"])], "interromper_sem_progresso"),
@@ -114,7 +115,7 @@ def avaliacao_simples(pontuacao: int, bloqueios: list[str], aprovavel: bool = Fa
     ],
 )
 def test_decisao_de_parada(numero: int, atual: Avaliacao, anteriores: list[Avaliacao], decisao: str) -> None:
-    """Ordem: escopo, suficiência, aprovação, limite, progresso, continuar."""
+    """Ordem: suficiência, escopo, aprovação, limite, progresso, continuar."""
     assert ControleParada().decidir(numero, atual, anteriores)[0] == decisao
 
 
@@ -159,6 +160,7 @@ def test_nenhuma_versao_segura(prompts: Prompts, configuracao: ConfiguracaoModel
     executor, _cliente = agente([BOA, julgamento(sem_invencao="inventou"), BOA, julgamento(sem_invencao="inventou")], prompts, configuracao)
     execucao: Execucao = executor.executar(casos["R01"])
     assert execucao.resposta_final is not None and "Nenhuma versão segura" in execucao.resposta_final
+    assert "Critérios pendentes" not in execucao.resposta_final
 
 
 def test_fora_do_escopo_e_relato_insuficiente(prompts: Prompts, configuracao: ConfiguracaoModelo, casos: dict[str, Caso]) -> None:
