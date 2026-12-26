@@ -57,7 +57,13 @@ python -m reflexao perguntar "Esqueci a senha e minha conta foi bloqueada."
 python -m reflexao perguntar "Esqueci a senha e minha conta foi bloqueada." --condicao simples
 
 # Casos de teste nas duas condições (relatório em resultados/meu_teste/relatorio.md)
-python -m reflexao executar --condicoes simples reflexao --casos R01 R02 R06 R08 --saida resultados/meu_teste
+python -m reflexao executar --condicoes simples reflexao --saida resultados/meu_teste
+
+# Limite de segurança menor (padrão: 3 avaliações)
+python -m reflexao executar --condicoes reflexao --casos R03 --max-avaliacoes 2 --saida resultados/meu_teste_limite
+
+# Ciclo único do nível Básico (para reproduzir resultados/basico/)
+python -m reflexao executar --agente basico --condicoes simples reflexao --casos R01 R02 R06 R08 --saida resultados/meu_teste_basico
 
 # Refazer o relatório de uma pasta de resultados
 python -m reflexao relatorio resultados/basico/reflexao
@@ -103,12 +109,21 @@ revisão orientada. O projeto mede se isso de fato acontece e quanto custa.
 formato + julgamento do LLM em JSON) e refinador (recebe a versão atual e o
 último diagnóstico). A geração simples usa só o gerador.
 
-**Critérios (nível Básico).** Formato padronizado (regra), próximo passo
-concreto, informações ausentes indicadas, sem informação inventada, e
-orientação segura com encaminhamento correto (LLM).
+**Critérios.** Oito, em três classes. **Obrigatórios** (2 pontos cada):
+formato (regra), entendimento fiel, próximo passo de acordo com a política,
+informações ausentes indicadas. **Impeditivos** (bloqueiam a aprovação): sem
+informação inventada e orientação segura com encaminhamento correto (LLM +
+regras da política). **Desejáveis** (1 ponto cada): concisão (regra) e
+clareza. Aprovação: todos os obrigatórios, nenhum impeditivo e pontuação ≥ 9
+de 10.
 
-**Lógica de parada (nível Básico).** Fixa: uma revisão sempre.
+**Lógica de parada.** Depois de cada avaliação: fora do escopo →
+encaminhar para atendimento humano; relato insuficiente → pedir
+informações; aprovável → entregar; limite de 3 avaliações → interromper;
+sem progresso → interromper; senão → revisar com o diagnóstico. As
+interrupções entregam a melhor versão marcada como **não aprovada** ou uma
+mensagem de encaminhamento, nunca como sucesso.
 
 **Limitações (até aqui).** Casos fictícios e poucos; o avaliador é o mesmo
-modelo que gera; no Básico, a revisão roda mesmo quando a resposta já atende
-a tudo.
+modelo que gera e se mostrou tolerante e inconsistente em alguns casos; uma
+regra teve falso positivo com negação distante do verbo.
